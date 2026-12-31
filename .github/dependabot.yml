@@ -6,6 +6,8 @@ updates:
     schedule:
       interval: weekly
       day: monday
+    cooldown:
+      default-days: 7
     groups:
       go-dependencies:
         update-types:
@@ -19,6 +21,8 @@ updates:
     schedule:
       interval: weekly
       day: monday
+    cooldown:
+      default-days: 7
     groups:
       github-actions:
         update-types:
@@ -27,3 +31,18 @@ updates:
     labels:
       - dependencies
       - area:ci
+
+  - package-ecosystem: docker
+    directory: /cmd/api
+    schedule:
+      interval: weekly
+      day: monday
+    cooldown:
+      default-days: 7
+    groups:
+      docker-images:
+        update-types:
+          - minor
+          - patch
+    labels:
+      - dependencies
