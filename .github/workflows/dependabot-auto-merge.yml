@@ -3,6 +3,7 @@ name: Dependabot auto-merge
 on: pull_request
 
 permissions:
+  actions: write
   contents: write
   pull-requests: write
 
@@ -10,9 +11,25 @@ jobs:
   auto-merge:
     if: github.event.pull_request.user.login == 'dependabot[bot]'
     runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      PR_URL: ${{ github.event.pull_request.html_url }}
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      GH_REPO: ${{ github.repository }}
     steps:
       - name: Enable auto-merge
         run: gh pr merge --auto --squash "$PR_URL"
-        env:
-          PR_URL: ${{ github.event.pull_request.html_url }}
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Deploy after merge
+        run: |
+          for _ in $(seq 80); do
+            state=$(gh pr view "$PR_URL" --json state -q .state)
+            if [ "$state" = "MERGED" ]; then
+              gh workflow run ci.yml --ref main
+              exit 0
+            fi
+            if [ "$state" = "CLOSED" ]; then
+              exit 0
+            fi
+            sleep 30
+          done
